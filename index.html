@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>يوم مستهدَف: نسخة الفريقين</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: two teams, two worlds; each screen speaks only from inside its own side.
+IDEA: the same day seen through two keyholes; the full picture opens only at the end.
+PICTURE: the victim team sees a phone-like workspace with Samer's chat; the attacker team sees a dark terminal with an inventory of what it holds.
+COLOUR and TYPE: programme sheet for the victim, near-black terminal for the attacker, shared yellow for turns.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f3f5,#111316);--card:light-dark(#fff,#1b1e23);--ink:light-dark(#15181c,#eceef1);--mute:light-dark(#5f6874,#9aa2ad);
+--line:light-dark(#dde1e6,#2d3239);--hl:light-dark(#ffe14d,#e9c400);--hlbg:light-dark(#fff6c2,#3d3405);--blue:light-dark(#1b5fd1,#78a6ff);
+--bluebg:light-dark(#e8f0fd,#16233a);--red:light-dark(#d3241b,#ff6b61);--redbg:light-dark(#fdeceb,#3b1a18);--grn:light-dark(#1d7a3e,#5fd39a);--grnbg:light-dark(#e6f5ec,#12301d);
+--term:#0f1418;--termink:#cfe3d4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+body.hkr{background:#0a0e11;color:var(--termink)}
+h1,h2,h3{font-family:"Noto Kufi Arabic",sans-serif;line-height:1.35;margin:0;text-wrap:balance}
+h1{font-size:clamp(23px,3.2vw,34px)}h2{font-size:19px}h3{font-size:15.5px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:clamp(14px,2.5vw,30px) max(2.5vw,12px) 50px}
+.back{display:inline-block;margin-bottom:8px;font-size:14px;font-weight:700;color:var(--blue);text-decoration:none}
+.sub{color:var(--mute);margin:6px 0 0;max-width:78ch}
+.hkr .sub{color:#8b9aa4}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.btn{min-height:44px;padding:6px 20px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:700}
+.btn.sec{background:var(--card);color:var(--ink);border-color:var(--line)}
+.btn:disabled{opacity:.4;cursor:default}
+.hkr .btn{background:#e9c400;color:#111;border-color:#e9c400}
+.hkr .btn.sec{background:transparent;color:var(--termink);border-color:#33414b}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:14px;margin-top:18px}
+.modes .card h2{margin-bottom:6px}
+.modes .card p{margin:0 0 12px;color:var(--mute);font-size:15px}
+.code{font:700 34px "IBM Plex Mono",monospace;letter-spacing:6px;direction:ltr;display:inline-block;background:var(--hlbg);padding:2px 16px;border-radius:12px}
+input.cin{font:700 22px "IBM Plex Mono",monospace;letter-spacing:5px;width:9ch;text-transform:uppercase;text-align:center;direction:ltr;padding:6px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.team{border:2px solid var(--line);border-radius:14px;padding:14px;text-align:right;background:var(--card)}
+.team:hover:not(:disabled){border-color:var(--ink)}
+.team b{display:block;font-family:"Noto Kufi Arabic";font-size:17px}
+.team small{color:var(--mute)}
+.team.dark{background:var(--term);color:var(--termink);border-color:#26313a}.team.dark small{color:#8b9aa4}
+.msgline{font-size:14px;color:var(--mute);margin-top:8px}
+.err{color:var(--red)}
+.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:10px 0 14px}
+.prog{display:flex;gap:4px;flex:1 1 260px}
+.prog i{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.prog i.d{background:var(--ink)}.prog i.c{background:var(--hl)}
+.hkr .prog i{background:#26313a}.hkr .prog i.d{background:#8b9aa4}.hkr .prog i.c{background:#e9c400}
+.pill{font-size:13px;border-radius:20px;padding:2px 12px;background:var(--hlbg);font-weight:700}
+.hkr .pill{background:#2a2a14;color:#e9c400}
+/* victim */
+.vgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;align-items:start}
+.act{background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:20px;padding:1px 10px;background:var(--hlbg);margin-inline-end:6px}
+.ctx{margin:0}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{text-align:right;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;font-size:15px;line-height:1.5}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt small{display:block;color:var(--mute);font-size:13px}
+.opt:disabled{cursor:default;opacity:.55}
+.opt .why{color:var(--red);font-size:12.5px}
+.ck{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:9px 12px;cursor:pointer;font-size:15px}
+.ck input{width:19px;height:19px;margin-top:4px;accent-color:var(--ink);flex:none}
+.ck small{display:block;color:var(--mute);font-size:13px}
+.feel{display:flex;flex-direction:column;gap:6px}
+.feel div{font-size:14.5px;border-inline-start:3px solid var(--line);padding-inline-start:10px;color:var(--mute)}
+.chat{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.chat .hd{display:flex;gap:10px;align-items:center;padding:10px 14px;background:var(--bluebg)}
+.chat .hd b{font-family:"Noto Kufi Arabic";display:block;line-height:1.3}
+.chat .hd small{color:var(--mute);font-size:12.5px}
+.chat .bd{padding:12px;display:flex;flex-direction:column;gap:8px;max-height:560px;overflow:auto}
+.msg{max-width:90%;border-radius:14px;padding:7px 11px;font-size:14px;line-height:1.55;background:var(--bg);align-self:flex-start;border-end-start-radius:4px}
+.msg.me{background:var(--bluebg);align-self:flex-end;border-end-end-radius:4px;border-end-start-radius:14px}
+.msg.unk{background:var(--hlbg)}
+.msg small{display:block;color:var(--mute);font-size:11.5px}
+.msg.sys{align-self:center;background:transparent;color:var(--mute);font-size:12.5px}
+/* hacker */
+.hgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;align-items:start}
+.term{background:var(--term);border:1px solid #26313a;border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.term .opt{background:#141b20;border-color:#26313a;color:var(--termink)}
+.term .opt:hover:not(:disabled){border-color:#e9c400}
+.term .opt small{color:#8b9aa4}
+.term .tag{background:#2a2a14;color:#e9c400}
+.log{font-size:14px;display:flex;flex-direction:column}
+.log div{padding:4px 0;border-bottom:1px dashed #1f2a31}
+.log .win{color:#ff8a80}.log .fail{color:#7fe0a3}.log .think{color:#8b9aa4}.log .sep{color:#e9c400;border:0;padding-top:10px;font-family:"Noto Kufi Arabic";font-size:13px}
+.log code,.ctx code,.msg code{font-family:"IBM Plex Mono",monospace;direction:ltr;unicode-bidi:isolate;font-size:13px}
+.inv{background:#141b20;border:1px solid #26313a;border-radius:16px;padding:14px 16px}
+.inv h3{color:#fff;margin-bottom:8px}
+.inv ul{list-style:none;margin:0;padding:0}
+.inv li{padding:5px 0;border-bottom:1px solid #1f2a31;font-size:14px;display:flex;gap:8px}
+.inv li.l{color:#ff8a80;font-weight:700}
+.inv .none{color:#6e7f89;font-size:14px}
+.wait{display:flex;gap:12px;align-items:center;padding:18px;border-radius:14px;background:var(--hlbg)}
+.hkr .wait{background:#1a1f12;color:#e9c400}
+.dot{width:12px;height:12px;border-radius:50%;background:currentColor;animation:pulse 1.2s infinite;flex:none}
+@keyframes pulse{50%{opacity:.25}}
+/* curtain */
+.curtain{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:var(--ink);color:var(--bg);text-align:center;padding:24px}
+.curtain.dark{background:#05080a;color:#e9c400}
+.curtain h1{font-size:clamp(26px,4vw,42px)}
+.curtain p{max-width:44ch;margin:10px auto 20px;opacity:.8}
+.curtain .btn{background:var(--hl);color:#111;border-color:var(--hl)}
+/* end */
+.end h2{margin-bottom:6px}
+.big{font-family:"Noto Kufi Arabic";font-size:40px;font-weight:700;line-height:1.2}
+.tl{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}
+.tl th,.tl td{border-bottom:1px solid var(--line);padding:8px;text-align:right;vertical-align:top}
+.tl th{font-family:"Noto Kufi Arabic";font-size:13px;color:var(--mute)}
+.tl td.p2{color:var(--grn);font-weight:700}.tl td.p1{color:light-dark(#7a5d00,#e9c400);font-weight:700}.tl td.p0{color:var(--red);font-weight:700}
+.hkr .end{background:#141b20;border-color:#26313a;color:var(--termink)}
+.hkr .tl th,.hkr .tl td{border-color:#26313a}
+.note{font-size:13px;color:var(--mute);margin-top:18px}
+.hidden{display:none!important}
+@media(max-width:820px){.vgrid,.hgrid{grid-template-columns:1fr}.teams{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div id="app"></div>
+<p class="note">المحاكاة مبسّطة لأغراض التدريب. الأشخاص والمؤسسات والنطاقات وكلمات المرور وهمية، والهجمات معروضة كمفاهيم دون أي طريقة تنفيذ.</p>
+</div>
+<div id="cur" class="curtain hidden"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.17.0/dist/mqtt.min.js"></script>
+<script>
+{
+let M_reset=()=>{};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const C=s=>`<code>${s}</code>`;
+const app=$('app');
+
+// =================== GAME RULES ===================
+const SETUP=[['pm','كلمات مرور فريدة من مدير كلمات المرور','لا تكرار ولا تعديل بسيط على كلمة قديمة'],['app','مصادقة ثنائية بتطبيق على البريد','بدل الرسائل النصية'],['simpin','رمز PIN لدى شركة الاتصالات','يمنع نقل الرقم لشريحة أخرى'],['dis','رسائل مؤقتة افتراضية','أسبوع، في Signal وواتساب'],['camloc','إيقاف الموقع في الكاميرا','منذ أشهر']];
+const INTEL={oldpw:'كلمة مرور قديمة مسرّبة',editor:'اسم المحرر وجريدته',location:'مكان عملها',domain:'نطاق يشبه نطاق الجريدة',emailpw:'كلمة مرور بريدها الحالية',email:'صندوق بريدها',wa:'حساب واتساب على شريحتك',photos:'الصور الأصلية بإحداثيات بيت المصدر',chats:'محادثات هاتفها',source:'هوية المصدر'};
+const LOOT=new Set(['emailpw','email','wa','photos','chats','source']);
+
+function fresh(){return {s:{},intel:[],sch:'',imp:false,vpts:[],hlog:[],vfeel:[],chat:[],rows:[]}}
+const has=(st,k)=>st.intel.includes(k);
+const give=(st,k)=>{if(!has(st,k))st.intel.push(k)};
+
+const R=[
+{t:'الاستطلاع والتجهيز',day:'اليوم الأول والثاني',
+ hctx:()=>'وصلتك المهمة: اعرف من يسرّب لليلى منصور صور المصنع. لا تعرفها بعد. من أين تبدأ؟',
+ hopts:()=>[{id:'leaks',t:'ابحث باسمها في محركات البحث والتسريبات',s:'حسابات، منتديات قديمة، كلمات مرور مسرّبة'},{id:'photos',t:'حلّل صورها المنشورة',s:'أماكن، عادات، إحداثيات'}],
+ vview:()=>({setup:true,ctx:'السابعة صباحاً. أمامك وقت لثلاث خطوات فقط قبل أن تخرجي. اختاري ثلاثاً.'}),
+ res(st,h,v){st.s=v;const H=[],V=[];
+  if(h==='leaks'){give(st,'oldpw');give(st,'editor');H.push(['','وجدت حساب إنستغرام عاماً، ومنتدى قديماً باسم '+C('laila_m88')+'.'],['win','بريدها ظهر في تسريب للمنتدى سنة 2019 ومعه كلمة مرور: '+C('Yasmin2019')],['win','منشوراتها تذكر "محرري سامر في مرصد الخبر".'])}
+  else if(!v.camloc){give(st,'location');H.push(['win','صورها القديمة فيها إحداثيات. ثلاث منها من الطاولة نفسها: مقهى الياسمين، كل صباح.'])}
+  else H.push(['fail','صورها بلا إحداثيات. لا شيء مفيد.']);
+  const n=SETUP.filter(x=>v[x[0]]).map(x=>x[1]);V.push('جهّزتِ: '+n.join('، ')+'.');
+  st.chat.push(['in','ليلى، الصور اليوم؟ نحتاجها قبل الخامسة.','٠٧:١٠']);
+  return {H,V,p:v.app&&(v.pm||v.simpin)?2:1,hm:h==='leaks'?'بحث وتسريبات':'تحليل الصور',vm:n.join('، ')}}},
+
+{t:'منشور الصباح',day:'اليوم الثاني',
+ hctx:()=>'الثامنة والنصف. ليلى بدأت يومها.',
+ hopts:()=>[{id:'watch',t:'راقب حساباتها لحظياً اليوم',s:'أي منشور جديد قد يقول أين هي'},{id:'contacts',t:'ارسم شبكة معارفها وزملائها',s:'من تعمل معهم؟'}],
+ vview:()=>({ctx:'أنتِ في مقهى الياسمين. القهوة جميلة والطاولة تطل على الشارع. تريدين نشر قصة على إنستغرام.',opts:[{id:'now',t:'أنشر الآن مع ملصق الموقع',s:'"أجمل صباح في مقهى الياسمين ☕"'},{id:'later',t:'أصوّر الآن وأنشر مساءً بلا موقع',s:'بعد أن أغادر'},{id:'none',t:'لا أنشر شيئاً اليوم',s:'يوم عمل حساس'}]}),
+ res(st,h,v){const H=[],V=[];
+  if(h==='watch'){if(v==='now'){give(st,'location');H.push(['win','نشرت للتو: مقهى الياسمين، الآن.'])}else H.push(['fail','لا منشور جديد اليوم.'])}
+  else{give(st,'editor');H.push(['win','زملاؤها كثر، لكن اسماً يتكرر: سامر، محرر في "مرصد الخبر".'])}
+  V.push(v==='now'?'نشرتِ القصة. ٣٢ إعجاباً خلال دقائق.':v==='later'?'صوّرتِ، والنشر مساءً.':'لا نشر اليوم.');
+  return {H,V,p:v==='now'?0:2,hm:h==='watch'?'مراقبة لحظية':'شبكة المعارف',vm:{now:'نشرت مع الموقع',later:'نشر لاحق بلا موقع',none:'لا نشر'}[v]}}},
+
+{t:'الشبكة',day:'اليوم الأول',
+ hctx:()=>'التاسعة والربع.',
+ hopts:st=>[{id:'twin',t:'اجلس في مقهاها وابثّ شبكة توأماً بصفحة دخول مزيفة',s:'الاسم نفسه، إشارة أقوى',need:has(st,'location')?'':'لا تعرف أين تعمل'},
+   {id:'domain',t:'سجّل نطاقاً يشبه نطاق جريدتها',s:'لرسائل باسم المحرر لاحقاً',need:has(st,'editor')?'':'لا تعرف محرّرها'},
+   {id:'wait',t:'انتظر وراقب',s:'لا شيء الآن'}],
+ vview:()=>({ctx:'تفتحين الحاسوب. شبكة المقهى Yasmin_Cafe_WiFi مفتوحة، وتظهر صفحة: "سجّل دخولك ببريدك وكلمة مروره لساعتين مجاناً".',opts:[{id:'open',t:'أتصل وأسجّل الدخول ببريدي في الصفحة',s:'كما يفعل الجميع'},{id:'vpn',t:'أتصل، ولا أعطي الصفحة كلمة مرور، وأشغّل الـVPN فوراً',s:'مع مفتاح الإيقاف'},{id:'hot',t:'أفتح نقطة اتصال من هاتفي',s:'ولا أقترب من شبكة المقهى'}]}),
+ res(st,h,v){const H=[],V=[];
+  if(h==='twin'){H.push(['','جلست على الطاولة المجاورة وبثثت '+C('Yasmin_Cafe_WiFi')+'.']);
+    if(v==='open'){give(st,'emailpw');H.push(['win','اتصلت بشبكتي وكتبت بريدها وكلمة مرورها في صفحتي: '+C('laila.m@mail.example')])}
+    else if(v==='vpn')H.push(['fail','اتصلت بشبكتي، ثم نفق مشفّر إلى '+C('vpn.example')+'. لا أرى شيئاً، ولم تكتب شيئاً في صفحتي.'])
+    else H.push(['fail','لم تتصل بشبكتي ولا بشبكة المقهى.'])}
+  else if(h==='domain'){give(st,'domain');H.push(['win','سجّلت '+C('marsad-alkhbar.example')+'. الأصلي '+C('marsad-alkhabar.example')+'. حرف واحد.'])}
+  else H.push(['think','انتظرت. لا شيء.']);
+  V.push(v==='open'?'اتصلتِ. الإنترنت يعمل بشكل طبيعي، والإشارة ممتازة.':v==='vpn'?'الـVPN متصل.':'تعملين من نقطة اتصال هاتفك.');
+  return {H,V,p:v==='open'?0:v==='vpn'?1:2,hm:{twin:'توأم شرير',domain:'نطاق شبيه',wait:'انتظار'}[h],vm:{open:'شبكة المقهى وكلمة المرور في الصفحة',vpn:'VPN فوراً',hot:'نقطة اتصال'}[v]}}},
+
+{t:'الهجوم على الحساب',day:'اليوم الأول والثاني',
+ hctx:()=>'الظهر. حان وقت الدخول إلى حساباتها.',
+ hopts:st=>[{id:'phish',t:'أرسل لها بريد تصيّد باسم سامر',s:has(st,'domain')?'من نطاقك الشبيه':'من بريد مجاني باسمه',need:has(st,'editor')?'':'لا تعرف محرّرها'},
+   {id:'pw',t:'ادخل بريدها بكلمة المرور التي معك',s:has(st,'emailpw')?'الكلمة الحالية':'الكلمة المسرّبة، مع تعديل بسيط',need:has(st,'emailpw')||has(st,'oldpw')?'':'لا تملك أي كلمة مرور'},
+   {id:'sim',t:'اطلب شريحة بديلة برقمها من شركة الاتصالات',s:'باسمها وبياناتها المنشورة'}],
+ vview(st,h){
+  if(h==='phish'){const fr=has(st,'domain')?'samer@marsad-alkhbar.example':'samer.marsad@mail.example',ln=has(st,'domain')?'drive-marsad-alkhbar.example/login':'archive-marsad.example/login';
+    return {ctx:`وصلك بريد من "سامر - مرصد الخبر" ${C(fr)}: "نظام الأرشيف الجديد. ارفعي الصور الأصلية هنا قبل الثالثة، وسجّلي الدخول ببريدك." والرابط: ${C(ln)}`,opts:[{id:'login',t:'أفتح الرابط وأسجّل الدخول',s:'الوقت ضيق'},{id:'reply',t:'أرد على البريد: "هل هذا أنت فعلاً؟"',s:'أتأكد أولاً'},{id:'verify',t:'أفحص الرابط على urlscan دون فتحه، وأسأل سامر على Signal',s:'من قناة أعرفها أنا'}]}}
+  if(h==='pw'&&(has(st,'emailpw')||!st.s.pm))return {ctx:st.s.app?'إشعار من تطبيق المصادقة: "هل تحاولين تسجيل الدخول؟" ثم مكالمة: "مرحباً، من دعم البريد. هناك محاولة مشبوهة، وافقي على الإشعار أو اقرئي لي الرمز كي نوقفها."':'وصلك رمز تحقق برسالة نصية لم تطلبيه، ثم مكالمة: "مرحباً، من دعم البريد. هناك محاولة مشبوهة. اقرئي لي الرمز كي نوقفها."',opts:[{id:'give',t:st.s.app?'أوافق على الإشعار كما طلب الموظف':'أقرأ الرمز للموظف',s:'يبدو أنه يساعد'},{id:'hang',t:'أغلق الخط، وأغيّر كلمة المرور من التطبيق الرسمي، وأراجع الأجهزة',s:'لا أحد من الدعم يطلب هذا'}]};
+  if(h==='sim'&&!st.s.simpin)return {ctx:'فجأة يظهر على هاتفك: "لا توجد خدمة".',opts:[{id:'wait',t:'أنتظر، لعله عطل في الشبكة',s:'يحدث أحياناً'},{id:'act',t:'أتصل بشركة الاتصالات فوراً من هاتف آخر، وأغيّر كلمات المرور',s:'قبل أن يمر وقت'}]};
+  return {ctx:'ساعة هادئة. لا شيء غريب.',opts:[{id:'work',t:'أكمل عملي على التحقيق',s:''},{id:'audit',t:'أراجع الأجهزة المتصلة ببريدي وأماكن الدخول الأخيرة',s:'عادة أسبوعية'}]}},
+ res(st,h,v){const H=[],V=[];let p=2;
+  if(h==='phish'){
+    if(v==='verify'){H.push(['fail','لم تفتح الرابط. أحدهم فحصه على urlscan، وبعد دقائق حُجب نطاقي.']);V.push('فحصتِ الرابط وسألتِ سامر.');st.chat.push(['me','سامر، أرسلت لي رابط أرشيف جديد؟','Signal · ١٢:٢٥'],['in','لا! لم أرسل شيئاً. سأنبّه الفريق كله.','١٢:٢٦'])}
+    else{give(st,'emailpw');give(st,'email');p=0;if(v==='reply')H.push(['','ردّت تسأل إن كنت سامر. أجبت: "نعم طبعاً، بسرعة 🙏".']);H.push(['win','سجّلت الدخول في صفحتي، وأدخلت حتى رمز التحقق. دخلت بريدها في اللحظة نفسها.']);V.push(v==='reply'?'أجابك: "نعم طبعاً". سجّلتِ الدخول، فظهرت صفحة خطأ.':'سجّلتِ الدخول، فظهرت صفحة خطأ. ستحاولين لاحقاً.')}}
+  else if(h==='pw'){
+    if(has(st,'emailpw')||!st.s.pm){H.push(['',has(st,'emailpw')?'كلمة المرور الحالية معي.':'جرّبت '+C('Yasmin2024')+'. صحيحة.'],['think','الحساب يطلب خطوة ثانية. اتصلت بها.']);
+      if(v==='give'){give(st,'email');p=0;H.push(['win','وافقت. دخلت، وأخرجتها من حسابها.']);V.push('فعلتِ ما طلبه الموظف. بعد ساعة: "كلمة المرور غير صحيحة".')}
+      else{H.push(['fail','أغلقت الخط، وبعد دقيقة تغيّرت كلمة المرور.']);V.push('غيّرتِ كلمة المرور وأخرجتِ الأجهزة الغريبة.')}}
+    else{H.push(['fail','جرّبت الكلمة المسرّبة وتعديلاتها. كلها خطأ. كلماتها مختلفة لكل موقع.']);V.push(v==='audit'?'راجعتِ الأجهزة. كلها أجهزتك.':'أكملتِ عملك.');p=v==='audit'?2:1}}
+  else{
+    if(!st.s.simpin){H.push(['','اتصلت بالشركة بهويتها، ولا رمز PIN على الخط.']);
+      if(v==='wait'){give(st,'wa');p=0;H.push(['win','صارت الشريحة عندي. سجّلت واتساب عليها.']);if(!st.s.app){give(st,'email');H.push(['win','واستعدت بريدها برمز نصي وصلني أنا.'])}V.push('عادت الخدمة بعد ساعتين. واتساب يطلب التسجيل من جديد.')}
+      else{H.push(['fail','استعادت خطها خلال ساعة. لم ألحق.']);V.push('استعدتِ خطك وغيّرتِ كلمات المرور.')}}
+    else{H.push(['fail','الشركة طلبت رمز PIN الخط. فشلت.']);V.push(v==='audit'?'راجعتِ الأجهزة. كلها أجهزتك.':'أكملتِ عملك.');p=v==='audit'?2:1}}
+  return {H,V,p,hm:{phish:'تصيّد باسم المحرر',pw:'الدخول بكلمة المرور',sim:'شريحة بديلة'}[h],vm:{login:'سجّلت الدخول',reply:'ردّت على البريد',verify:'تحقّقت من قناة أخرى',give:'أعطت الرمز',hang:'أغلقت وأمّنت الحساب',wait:'انتظرت',act:'تصرّفت فوراً',work:'أكملت العمل',audit:'راجعت الأجهزة'}[v]}}},
+
+{t:'الصور والمصدر',day:'اليوم الثاني والثالث',
+ hctx:()=>'الثالثة عصراً. سامر سيطلب الصور الآن.',
+ hopts:st=>[{id:'read',t:'اقرأ صندوق بريدها',s:'ما يصلها ويخرج منها',need:has(st,'email')?'':'لا تملك بريدها'},
+   {id:'wa',t:'اقرأ واتساب من شريحتك',s:'المحادثات الجديدة',need:has(st,'wa')?'':'لا تملك واتساب'},
+   {id:'imp',t:'راسلها من رقم جديد باسم سامر',s:'"رقمي القديم انسرق"',need:has(st,'editor')?'':'لا تعرف محرّرها'},
+   {id:'wait',t:'انتظر',s:''}],
+ vview(st,h){
+  if(h==='imp')return {chat:[['unk','ليلى، أنا سامر. هذا رقمي الجديد، هاتفي القديم انسرق 😩 ابعتيلي الصور الأصلية واسم المصدر ورقمه، القانوني ينتظر.','رقم غير محفوظ · ١٥:٣٠']],ctx:'رسالة من رقم غير محفوظ يقول إنه سامر.',opts:[{id:'send',t:'أرسل له الصور واسم المصدر',s:'مسكين، هاتفه انسرق'},{id:'verify',t:'أتصل بسامر على رقمه القديم وSignal أولاً',s:'أتأكد قبل أي شيء'}]};
+  return {chat:[['in','ليلى، القانوني يريد الصور بالدقة الكاملة، واسم المصدر ورقمه قبل النشر.','واتساب · ١٥:٣٠']],ctx:'وصلتك من المصدر خمس صور للمصنع، صوّرها بهاتفه من سطح بيته. وسامر ينتظر.',opts:[{id:'wa',t:'الصور كمستند على واتساب، والاسم والرقم في رسالة',s:'بدقتها الكاملة'},{id:'mail',t:'الصور والاسم والرقم في بريد لسامر والقانوني',s:'ليكون مكتوباً عندهم'},{id:'safe',t:'أنظّف الصور وأرسلها كملف على Signal، وأعطي اسماً رمزياً ومكالمة Signal للقانوني',s:'الاسم يُقال ولا يُكتب'}]}},
+ res(st,h,v){const H=[],V=[];let p=0;
+  if(h==='imp'){st.imp=true;
+    if(v==='send'){st.sch='wa';give(st,'photos');give(st,'source');H.push(['win','أرسلت لي الصور الأصلية. في كل واحدة إحداثيات سطح بيت المصدر.'],['win','واسمه ورقمه.']);V.push('أرسلتِ للرقم الجديد.');st.chat.push(['me','📎 5 ملفات · الاسم: م. ع. — 05X XXX XXXX','رقم غير محفوظ'])}
+    else{p=2;H.push(['fail','اتصلت بالرقم القديم. انكشفت.']);V.push('اتصلتِ بسامر.');st.chat.push(['me','سامر، هل غيّرت رقمك؟','Signal · ١٥:٣٢'],['in','لا! رقمي هو هو. أحد ينتحل اسمي، سأبلغ الجميع.','١٥:٣٣'])}}
+  else{st.sch=v;
+    if(v==='safe'){p=2;H.push([h==='wait'?'think':'fail',h==='read'?'قرأت بريدها: لا صور ولا اسم.':h==='wa'?'قرأت واتساب: لا صور ولا اسم.':'لا شيء.']);V.push('أرسلتِ الصور المنظّفة على Signal، والمصدر صار "الصقر".');st.chat.push(['me','🔒 Signal · 5 ملفات منظّفة. المصدر عندنا "الصقر"، وأرتّب مكالمة للقانوني.','١٥:٣٥'],['in','وصلت بالدقة الكاملة، ومفهوم 👍','١٥:٣٦'])}
+    else{const hit=(v==='wa'&&h==='wa')||(v==='mail'&&h==='read');
+      if(hit){give(st,'photos');give(st,'source');H.push(['win','وصلتني الصور الأصلية، وفيها إحداثيات سطح بيت المصدر.'],['win','واسمه ورقمه مكتوبين.'])}
+      else H.push(['think',h==='read'?'قرأت بريدها. لا شيء اليوم.':h==='wa'?'قرأت واتساب. لا شيء.':'انتظرت.']);
+      V.push(v==='wa'?'أرسلتِ الملفات والاسم على واتساب.':'أرسلتِ البريد.');st.chat.push(['me',(v==='mail'?'📧 ':'📎 ')+'5 ملفات · الاسم: م. ع. — 05X XXX XXXX','١٥:٣٥'],['in','وصلت، شكراً. الدقة ممتازة 👌','١٥:٣٦'])}}
+  return {H,V,p,hm:{read:'قراءة البريد',wa:'قراءة واتساب',imp:'انتحال المحرر',wait:'انتظار'}[h],vm:{send:'أرسلت للرقم المنتحل',verify:'تحقّقت من سامر',wa:'مستندات واسم على واتساب',mail:'بريد بالصور والاسم',safe:'صور منظّفة واسم رمزي'}[v]}}},
+
+{t:'الحاجز',day:'اليوم الثالث',
+ hctx:()=>'المساء. ليلى في طريق العودة، وهناك حاجز تفتيش.',
+ hopts:st=>[{id:'tip',t:'أبلغ الحاجز بمرورها واطلب نسخة مما على هاتفها',s:'من يملك الحاجز يقرأ أكثر منك',need:has(st,'location')?'':'لا تعرف تحركاتها'},{id:'done',t:'اكتفِ بما عندك',s:''}],
+ vview:(st,h)=>({ctx:h==='tip'?'حاجز تفتيش. ينادون اسمك ويطلبون هاتفك تحديداً.':'حاجز تفتيش عادي. يطلب الرجل هاتفك وهو ينظر إلى الشاشة.',opts:[{id:'face',t:'أسلّمه الهاتف كما هو',s:'مقفل بالوجه'},{id:'lock',t:'قبل أن أسلّمه: زر جانبي مع زر صوت لثانيتين',s:'الوجه يتوقف، والهاتف يحتاج الرمز'},{id:'off',t:'كنت أطفأت الهاتف قبل الحاجز بدقائق',s:'في الطريق'}]}),
+ res(st,h,v){const H=[],V=[];let p=2;
+  if(v==='face'){const f=[];if(!st.s.dis)f.push('chats');if(!st.s.dis&&st.sch==='wa')f.push('source');if(st.sch==='wa')f.push('photos');
+    p=f.length?0:1;V.push('رفع الهاتف إلى وجهك فانفتح.');
+    if(h==='tip'){f.forEach(k=>give(st,k));H.push(f.length?['win','وصلتني نسخة: '+f.map(k=>INTEL[k]).join('، ')+'.']:['think','وصلتني نسخة. الرسائل المؤقتة حذفت أغلب شيء.'])}
+    else{H.push(['think','لم أطلب شيئاً من الحاجز.']);st.lostAt=f}}
+  else{V.push(v==='off'?'الهاتف مطفأ. طُلب منك الرمز، وتأخرتِ قليلاً.':'طلب الرمز. تأخرتِ قليلاً.');H.push(['fail',h==='tip'?'الهاتف لم يُفتح. لا نسخة.':'لا شيء.'])}
+  return {H,V,p,hm:{tip:'إبلاغ الحاجز',done:'اكتفى'}[h],vm:{face:'سلّمته مفتوحاً بالوجه',lock:'أوقفت الوجه',off:'أطفأته مسبقاً'}[v]}}}
+];
+const BEST=['مصادقة بتطبيق مع كلمات فريدة أو رمز الشريحة.','لا نشر من المكان وأنتِ فيه.','نقطة اتصال من الهاتف، أو VPN فوراً بلا كلمات مرور في الصفحة.','لا رمز ولا موافقة لأحد، والتحقق من قناة تعرفينها.','صور منظّفة على Signal واسم رمزي، والتحقق من أي رقم جديد.','إطفاء الهاتف قبل الحاجز، أو إيقاف الوجه بحركة واحدة.'];
+
+// validate untrusted picks
+function valid(r,id,st,h){if(r===0&&typeof id==='object'&&id)return true;
+  if(h===undefined)return R[r].hopts(st).some(o=>o.id===id&&!o.need);
+  const vv=R[r].vview(st,h);return (vv.opts||[]).some(o=>o.id===id)}
+
+function play(hp,vp){
+  const st=fresh();let r=0;
+  for(;r<R.length;r++){
+    const h=hp[r];if(h===undefined||!valid(r,h,st))return {st,r,phase:'h'};
+    const vw=R[r].vview(st,h);const v=vp[r];
+    if(v===undefined||!valid(r,v,st,h)){st.pending=vw;return {st,r,phase:'v',h}}
+    if(r===0){const n=SETUP.filter(x=>v[x[0]]).length;if(n!==3){st.pending=vw;return {st,r,phase:'v',h}}}
+    (vw.chat||[]).forEach(c=>st.chat.push(c));
+    const o=R[r].res(st,h,v);st.vpts.push(o.p);st.hlog.push({r,lines:o.H});st.vfeel.push(...o.V);st.rows.push({t:R[r].t,hm:o.hm,vm:o.vm,p:o.p});
+  }
+  return {st,r,phase:'end'};
+}
+
+// =================== SESSION / MQTT RELAY ===================
+let M=null;
+let H=[],V=[];
+const CODE_CH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const ROOT='tot-yawm-mustahdaf/v2/';
+const BROKERS=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081'];
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const ss={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}};
+const okRole=r=>r==='h'||r==='v';
+const newCode=()=>Array.from({length:4},()=>CODE_CH[Math.floor(Math.random()*CODE_CH.length)]).join('');
+const cleanPicks=a=>Array.isArray(a)?a.slice(0,R.length).map((x,i)=>i===0&&x&&typeof x==='object'?Object.fromEntries(SETUP.map(([k])=>[k,!!x[k]])):typeof x==='string'?x.slice(0,20):null).filter(x=>x!==null):[];
+const me=(()=>{let c=ss.get('t3q_me');if(!c){c=Math.random().toString(36).slice(2,10);ss.set('t3q_me',c)}return c})();
+
+function home(){
+  if(M&&M.cl){try{M.cl.end(true)}catch(e){}}
+  M=null;document.body.classList.remove('hkr');$('cur').classList.add('hidden');
+  app.innerHTML=`<h1>يوم مستهدَف: نسخة الفريقين</h1>
+  <p class="sub">فريق يلعب دور ليلى الناشطة، وفريق يلعب دور "الظل" المهاجم، وسامر المحرر يتحرك تلقائياً. كل فريق يرى شاشته فقط، ولا يعرف ما اختاره الآخر حتى نهاية اليوم. ست جولات: في كل جولة يتحرك المهاجم أولاً، ثم تعيش ليلى ما يترتب على حركته دون أن تراها.</p>
+  <div class="modes">
+   <div class="card"><h2>على جهازين</h2><p>لكل فريق جهاز، دون أي حساب. جهاز ينشئ اللعبة ويظهر له رمز من أربعة أحرف، والآخر يدخل الرمز. يكفي أن يكون في كل جهاز إنترنت، ولو على شبكتين مختلفتين.</p>
+    <div class="row"><button class="btn" id="mk">أنشئ لعبة جديدة</button></div>
+    <div class="row" style="margin-top:12px"><input class="cin" id="cin" maxlength="4" placeholder="رمز" aria-label="رمز اللعبة" autocomplete="off"><button class="btn sec" id="jn">انضم برمز</button></div>
+    <p class="msgline" id="om"></p></div>
+   <div class="card"><h2>على جهاز واحد بالتناوب</h2><p>جهاز واحد يتنقل بين الفريقين. قبل كل دور تظهر شاشة تغطي كل شيء، فلا يرى أي فريق شاشة الآخر. يعمل دون إنترنت.</p>
+    <button class="btn" id="lc">ابدأ على هذا الجهاز</button></div>
+  </div>`;
+  $('lc').onclick=()=>{M={mode:'local'};H=[];V=[];render()};
+  $('mk').onclick=()=>online(newCode(),true);
+  $('jn').onclick=()=>{const c=($('cin').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==4){say('الرمز أربعة أحرف.',true);return}online(c,false)};
+}
+function say(t,err){const e=$('om');if(e)e.innerHTML=err?`<span class="err">${t}</span>`:t;else banner(t,err)}
+
+function online(code,host,bi=0){
+  if(typeof mqtt==='undefined'){say('تعذّر تحميل أداة الاتصال (١ من ٢). تأكد من الإنترنت، أو العب على جهاز واحد.',true);return}
+  if(M&&M.cl){try{M.cl.end(true)}catch(e){}}
+  const saved=(()=>{try{return JSON.parse(ls.get('t3q_'+code)||'null')}catch(e){return null}})();
+  M={mode:'online',code,host:host||!!ss.get('t3q_host_'+code),role:ss.get('t3q_role_'+code)||null,cl:null,live:false,meta:null,other:false,got:false};
+  if(!okRole(M.role))M.role=null;
+  H=saved?cleanPicks(saved.H):[];V=saved?cleanPicks(saved.V):[];
+  say(`جارٍ الاتصال بخادم الرسائل${bi?' البديل':''}…`);
+  let cl;try{cl=mqtt.connect(BROKERS[bi],{clientId:'tym-'+me+'-'+Math.random().toString(36).slice(2,6),clean:true,connectTimeout:8000,reconnectPeriod:3000,keepalive:30})}catch(e){return next()}
+  M.cl=cl;
+  const T=ROOT+code+'/';let first=true;
+  const fail=setTimeout(()=>{if(!cl.connected){try{cl.end(true)}catch(e){}next()}},9000);
+  function next(){if(bi+1<BROKERS.length)online(code,host,bi+1);else say('تعذّر الوصول إلى خوادم الرسائل (٢ من ٢). الشبكة تحجبها على الأغلب. جرّب شبكة الجوال، أو العب على جهاز واحد.',true)}
+  cl.on('connect',()=>{clearTimeout(fail);M.live=true;
+    cl.subscribe(T+'#',{qos:1},err=>{if(err){say('تعذّر الاشتراك في اللعبة.',true);return}
+      if(first){first=false;
+        if(M.host){if(!M.meta)pub('meta',{host:me,hostRole:M.role||null,at:Date.now()});ss.set('t3q_host_'+code,'1');render()}
+        else{say('✓ متصل بالخادم. نبحث عن اللعبة…');setTimeout(()=>{if(!M.meta&&!M.host)say('لم نجد لعبة بهذا الرمز. تأكد من الرمز، وأن الجهاز الأول أنشأ اللعبة.',true)},4000)}}
+      else render()})});
+  cl.on('message',(t,buf)=>{let d;try{d=JSON.parse(buf.toString())}catch(e){return}if(!d||typeof d!=='object')return;
+    const k=t.slice(T.length);
+    if(k==='meta'){M.meta=d;
+      if(!M.host&&!M.role&&okRole(d.hostRole)){M.role=d.hostRole==='h'?'v':'h';ss.set('t3q_role_'+code,M.role);pub(M.role,{picks:M.role==='h'?H:V,by:me})}
+      render()}
+    else if(k==='h'||k==='v'){if(d.by&&d.by!==me)M.other=true;
+      if(k!==M.role){if(k==='h')H=cleanPicks(d.picks);else V=cleanPicks(d.picks)}
+      else if(d.by!==me&&Array.isArray(d.picks)&&d.picks.length<(k==='h'?H:V).length&&d.picks.length===0){if(k==='h')H=[];else V=[];curShown=null}
+      save();render()}});
+  cl.on('reconnect',()=>{M.live=false;banner('انقطع الاتصال. نعيد المحاولة…')});
+  cl.on('offline',()=>{M.live=false;render()});
+  cl.on('error',()=>{});
+}
+function pub(k,o){if(M&&M.cl)M.cl.publish(ROOT+M.code+'/'+k,JSON.stringify(o),{qos:1,retain:true})}
+function save(){if(M&&M.code)ls.set('t3q_'+M.code,JSON.stringify({H,V}))}
+let bannerT;function banner(t){let b=$('bn');if(!b){b=document.createElement('p');b.id='bn';b.className='msgline err';app.prepend(b)}b.textContent=t;clearTimeout(bannerT);bannerT=setTimeout(()=>{const x=$('bn');if(x)x.remove()},8000)}
+
+function choose(role){M.role=role;ss.set('t3q_role_'+M.code,role);pub('meta',{host:me,hostRole:role,at:Date.now()});pub(role,{picks:role==='h'?H:V,by:me});render()}
+function submit(role,val){
+  if(role==='h')H=[...H,val];else V=[...V,val];
+  if(M.mode==='online'){save();pub(M.role,{picks:M.role==='h'?H:V,by:me})}
+  render();
+}
+M_reset=()=>{H=[];V=[];if(M.mode==='online'){save();pub('h',{picks:[],by:me});pub('v',{picks:[],by:me})}};
+
+// =================== RENDER ===================
+let curShown=null;
+function render(){
+  if(!M)return;
+  const g=play(H,V);
+  if(M.mode==='online'&&!M.role)return lobby();
+  if(M.mode==='online'&&!M.other&&!(H.length||V.length))return lobby();
+  if(M.mode==='local')return renderLocal(g);
+  draw(M.role,g);
+}
+function lobby(){
+  document.body.classList.remove('hkr');
+  app.innerHTML=`<h1>اللعبة <span class="code">${esc(M.code)}</span></h1>
+  <p class="sub">${M.other?'✓ الجهاز الآخر متصل.':'على الجهاز الآخر: افتح الرابط نفسه، واضغط "انضم برمز"، واكتب هذا الرمز. أبقِ هذه الصفحة مفتوحة.'}</p>
+  ${M.host&&M.role?`<div class="wait" style="margin-top:12px"><span class="dot"></span><span>هذا الجهاز: ${M.role==='h'?'فريق الظل':'فريق ليلى'}. بانتظار الجهاز الآخر…</span></div>`:M.host?`<p class="sub">اختر فريق هذا الجهاز، والجهاز الآخر يأخذ الفريق الثاني تلقائياً.</p>
+  <div class="teams"><button class="team" id="tv"><b>👩🏻‍💻 فريق ليلى</b><small>الناشطة المستهدفة</small></button>
+  <button class="team dark" id="th"><b>🕶️ فريق الظل</b><small>المهاجم</small></button></div>`:`<div class="wait" style="margin-top:12px"><span class="dot"></span><span>${M.meta?'بانتظار أن يختار الجهاز الأول فريقه…':'جارٍ الاتصال…'}</span></div>`}
+  <div class="row" style="margin-top:14px"><button class="btn sec" id="hm">رجوع</button></div>`;
+  if(M.host&&!M.role){$('tv').onclick=()=>choose('v');$('th').onclick=()=>choose('h')}$('hm').onclick=home;
+}
+function renderLocal(g){
+  const who=g.phase==='end'?'end':g.phase;
+  if(who!=='end'&&curShown!==g.r+who){const dark=who==='h',c=$('cur');c.className='curtain'+(dark?' dark':'');
+    c.innerHTML=`<div><h1>${dark?'🕶️ دور فريق الظل':'👩🏻‍💻 دور فريق ليلى'}</h1><p>${dark?'فريق ليلى: أبعدوا أعينكم عن الشاشة.':'فريق الظل: أبعدوا أعينكم عن الشاشة.'} ${g.r===0&&dark?'':'الجولة '+(g.r+1)+' من '+R.length+'.'}</p><button class="btn" id="rv">نحن ${dark?'فريق الظل':'فريق ليلى'}، اكشف الشاشة</button></div>`;
+    app.innerHTML='';$('rv').onclick=()=>{curShown=g.r+who;c.classList.add('hidden');draw(who,g)};$('rv').focus();return}
+  $('cur').classList.add('hidden');draw(who==='end'?'v':who,g);
+}
+const prog=g=>`<div class="top"><div class="prog">${R.map((x,i)=>`<i class="${i<g.r?'d':i===g.r?'c':''}"></i>`).join('')}</div><span class="pill">${g.phase==='end'?'انتهى اليوم':'الجولة '+(g.r+1)+' من '+R.length}</span>${M.mode==='online'?`<span class="pill">${esc(M.code)} · ${M.live?'متصل':'غير متصل'}</span>`:''}</div>`;
+
+function draw(role,g){
+  if(g.phase==='end')return endView(role,g);
+  role==='h'?drawH(g):drawV(g);
+}
+function drawV(g){
+  document.body.classList.remove('hkr');const st=g.st,my=g.phase==='v';
+  const chat=[...st.chat,...(my&&st.pending.chat||[])];
+  let left;
+  if(!my)left=`<div class="wait"><span class="dot"></span><span>ليلى تكمل يومها… انتظري ما سيحدث.</span></div>`;
+  else{const r=R[g.r],vw=st.pending;
+    left=`<div><span class="tag">${r.day}</span><h2 style="display:inline">${r.t}</h2></div><p class="ctx">${vw.ctx}</p>`;
+    if(vw.setup)left+=`<div class="opts">${SETUP.map(([k,t,s])=>`<label class="ck"><input type="checkbox" data-k="${k}"><span>${t}<small>${s}</small></span></label>`).join('')}</div><button class="btn" id="go" disabled>ابدئي اليوم (0 من 3)</button>`;
+    else left+=`<div class="opts">${vw.opts.map(o=>`<button class="opt" data-o="${o.id}">${o.t}${o.s?`<small>${o.s}</small>`:''}</button>`).join('')}</div>`}
+  app.innerHTML=`<h1>👩🏻‍💻 فريق ليلى</h1>${prog(g)}<div class="vgrid"><div class="act">${left}${st.vfeel.length?`<h3 style="margin-top:6px">ما لاحظتِه اليوم</h3><div class="feel">${st.vfeel.map(f=>`<div>${f}</div>`).join('')}</div>`:''}</div>
+   <div class="chat"><div class="hd"><span style="font-size:22px">🧑🏽‍💼</span><span><b>سامر · مرصد الخبر</b><small>المحرر</small></span></div><div class="bd" id="cb">${chat.length?chat.map(([k,t,tm])=>`<div class="msg ${k==='me'?'me':k==='unk'?'unk':''}">${t}<small>${tm||''}</small></div>`).join(''):'<div class="msg sys">لا رسائل بعد</div>'}</div></div></div>
+   ${tools()}`;
+  const cb=$('cb');cb.scrollTop=1e6;
+  if(my&&st.pending.setup){const box=[...app.querySelectorAll('[data-k]')],go=$('go');
+    box.forEach(b=>b.onchange=()=>{const n=box.filter(x=>x.checked).length;if(n>3){b.checked=false;return}const m=box.filter(x=>x.checked).length;go.disabled=m!==3;go.textContent=`ابدئي اليوم (${m} من 3)`});
+    go.onclick=()=>{go.disabled=true;const o={};box.forEach(x=>o[x.dataset.k]=x.checked);submit('v',o)}}
+  else if(my)app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{app.querySelectorAll('.opt').forEach(x=>x.disabled=true);submit('v',b.dataset.o)});
+  bindTools();
+}
+function drawH(g){
+  document.body.classList.add('hkr');const st=g.st,my=g.phase==='h';
+  const logs=st.hlog.map(x=>`<div class="sep">الجولة ${x.r+1} · ${R[x.r].t}</div>`+x.lines.map(([c,t])=>`<div class="${c}">${t}</div>`).join('')).join('');
+  let main;
+  if(!my)main=`<div class="wait"><span class="dot"></span><span>تحرّكت. ليلى تعيش يومها الآن… انتظر.</span></div>`;
+  else{const r=R[g.r];main=`<div><span class="tag">${r.day}</span><h2 style="display:inline;color:#fff">${r.t}</h2></div><p class="ctx">${r.hctx(st)}</p><div class="opts">${r.hopts(st).map(o=>`<button class="opt" data-o="${o.id}" ${o.need?'disabled':''}>${o.t}${o.s?`<small>${o.s}</small>`:''}${o.need?`<small class="why">${o.need}</small>`:''}</button>`).join('')}</div>`}
+  const inv=st.intel.length?`<ul>${st.intel.map(k=>`<li class="${LOOT.has(k)?'l':''}">${LOOT.has(k)?'◆':'·'} ${INTEL[k]}</li>`).join('')}</ul>`:'<p class="none">لا شيء بعد</p>';
+  app.innerHTML=`<h1 style="color:#fff">🕶️ فريق الظل</h1><p class="sub">مهمتك: هوية مصدر ليلى. كل جولة تختار حركة واحدة، ولا ترى ما تفعله ليلى، فقط ما تحصل عليه أنت.</p>${prog(g)}
+   <div class="hgrid"><div class="term">${main}${logs?`<div class="log">${logs}</div>`:''}</div><div class="inv"><h3>ما في يدك</h3>${inv}</div></div>${tools()}`;
+  if(my)app.querySelectorAll('.opt:not(:disabled)').forEach(b=>b.onclick=()=>{app.querySelectorAll('.opt').forEach(x=>x.disabled=true);submit('h',b.dataset.o)});
+  bindTools();
+}
+function endView(role,g){
+  const st=g.st,src=has(st,'source'),tot=st.vpts.reduce((a,b)=>a+b,0);
+  document.body.classList.toggle('hkr',role==='h');$('cur').classList.add('hidden');
+  const lost=(st.lostAt||[]).map(k=>INTEL[k]);
+  app.innerHTML=`<div class="card end"><h2>انتهى اليوم. الآن يرى الفريقان كل شيء.</h2>
+   <div class="big" style="color:${src?'var(--red)':'var(--grn)'}">${src?'فاز فريق الظل: المصدر انكشف':'فاز فريق ليلى: المصدر بقي مجهولاً'}</div>
+   <p class="ctx">نقاط فريق ليلى: <b>${tot} من ${R.length*2}</b>. ما حصل عليه الظل: ${st.intel.length?st.intel.map(k=>INTEL[k]).join('، '):'لا شيء'}.${lost.length?` وما وجده الحاجز دون أن يصل إلى الظل: ${lost.join('، ')}.`:''}</p>
+   <table class="tl"><thead><tr><th>الجولة</th><th>حركة الظل</th><th>قرار ليلى</th><th>النقاط</th><th>الأفضل لليلى</th></tr></thead><tbody>
+   ${st.rows.map((x,i)=>`<tr><td>${i+1}. ${x.t}</td><td>${esc(x.hm||'')}</td><td>${esc(x.vm||'')}</td><td class="p${x.p}">${x.p}/2</td><td>${BEST[i]}</td></tr>`).join('')}</tbody></table>
+   <div class="row" style="margin-top:16px"><button class="btn" id="again">لعبة جديدة</button></div></div>${tools()}`;
+  $('again').onclick=()=>{M_reset();curShown=null;render()};
+  bindTools();
+}
+function tools(){return `<div class="row" style="margin-top:18px"><button class="btn sec" id="quit">الخروج إلى البداية</button>${M.mode==='online'&&H.length+V.length?'<button class="btn sec" id="rst">إعادة اللعبة للطرفين</button>':''}</div>`}
+function bindTools(){$('quit').onclick=()=>{curShown=null;home()};const r=$('rst');if(r)r.onclick=()=>{if(!confirmBox())return;M_reset();render()}}
+let armed=false;function confirmBox(){if(armed){armed=false;return true}armed=true;const r=$('rst');r.textContent='اضغط مرة أخرى للتأكيد';setTimeout(()=>{armed=false;if($('rst'))$('rst').textContent='إعادة اللعبة للطرفين'},3000);return false}
+
+home();
+}
+</script>
+</body>
+</html>
